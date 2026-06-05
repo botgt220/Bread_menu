@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BREADS AC MENU</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0814;
+      --bg2: #110d1c;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(180,100,255,0.3);
+      --accent: #c84bff;
+      --accent2: #00e5ff;
+      --text: #e0d8f0;
+      --muted: #7a6e94;
+      --green: #39ff8f;
+      --pink: #ff3fa4;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Starfield */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: var(--min); transform: scale(1); }
+      to   { opacity: var(--max); transform: scale(1.4); }
+    }
+
+    /* Glow blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob1 { width: 500px; height: 500px; background: rgba(200,75,255,0.12); top: -100px; left: -150px; }
+    .blob2 { width: 400px; height: 400px; background: rgba(0,229,255,0.07); bottom: 100px; right: -100px; }
+
+    /* Layout */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      animation: fadeDown 0.7s ease both;
+    }
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.4rem, 7vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      color: #fff;
+      text-shadow:
+        0 0 20px var(--accent),
+        0 0 60px rgba(200,75,255,0.4);
+    }
+    .header h1 span {
+      color: var(--accent2);
+      text-shadow:
+        0 0 20px var(--accent2),
+        0 0 60px rgba(0,229,255,0.4);
+    }
+    .header .sub {
+      margin-top: 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.35em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Card */
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 32px 36px 36px;
+      position: relative;
+      backdrop-filter: blur(10px);
+      animation: fadeUp 0.7s ease both;
+    }
+    .card::before, .card::after {
+      content: '';
+      position: absolute;
+      width: 14px; height: 14px;
+      border-color: var(--accent2);
+      border-style: solid;
+    }
+    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+    .card::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+    /* Pill badges */
+    .badges {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      padding: 5px 12px;
+      border-radius: 3px;
+      border: 1px solid;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge.game  { border-color: rgba(200,75,255,0.5); color: var(--accent2); background: rgba(200,75,255,0.08); }
+    .badge.ver   { border-color: rgba(0,229,255,0.4); color: var(--accent2); background: rgba(0,229,255,0.08); }
+    .badge .dot  { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* Info rows */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 1rem;
+    }
+    .info-row:last-of-type { border-bottom: none; margin-bottom: 8px; }
+    .info-row .label {
+      color: var(--muted);
+      font-weight: 300;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+    .info-row .value {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-size: 0.95rem;
+    }
+    .value.highlight { color: #fff; }
+    .value.mono { font-family: 'Share Tech Mono', monospace; color: var(--accent2); font-size: 0.85rem; }
+    .value.status {
+      display: flex; align-items: center; gap: 7px;
+      color: var(--green);
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--green); }
+      50%       { opacity: 0.5; box-shadow: 0 0 3px var(--green); }
+    }
+
+    /* Download button */
+    .dl-wrap {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .dl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      padding: 18px 24px;
+      background: linear-gradient(135deg, #b83aff 0%, #8b00ff 50%, #c84bff 100%);
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      text-decoration: none;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 0 30px rgba(200,75,255,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+    .dl-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .dl-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(200,75,255,0.65), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .dl-btn:active { transform: translateY(0); }
+    .dl-icon {
+      width: 22px; height: 22px;
+      fill: none; stroke: #fff; stroke-width: 2.2;
+      stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .dl-note {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Changelog card */
+    .changelog-card {
+      animation-delay: 0.15s;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .section-title .icon {
+      width: 14px; height: 14px;
+      background: var(--accent2);
+      clip-path: polygon(0 0,100% 0,100% 100%,0 100%);
+    }
+    .section-title h2 {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      color: var(--accent2);
+      text-transform: uppercase;
+    }
+    .changelog-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      padding: 3px 9px;
+      border: 1px solid rgba(200,75,255,0.4);
+      border-radius: 2px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .log-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border: 1px solid rgba(200,75,255,0.35);
+      border-radius: 2px;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .log-tag.note { border-color: rgba(0,229,255,0.4); color: var(--accent2); }
+    .log-tag.info { border-color: rgba(255,255,255,0.2); color: var(--muted); }
+    .log-body .log-category {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .log-body .log-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    /* Footer */
+    .footer {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-align: center;
+      margin-top: 12px;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .footer span { color: rgba(200,75,255,0.5); }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>BREADS <span>AC</span> MENU</h1>
+    <p class="sub">Animal Company Frida Menu</p>
+  </div>
+
+  <!-- Main info card -->
+  <div class="card">
+    <div class="badges">
+      <div class="badge game">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01M7 12h.01M17 12h.01"/></svg>
+        AC V1.76.3.3018
+      </div>
+      <div class="badge ver">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        MENU V1.0.0
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">Game</span>
+      <span class="value highlight">Animal Company</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Supported version</span>
+      <span class="value mono">1.76.3.3018</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Menu version</span>
+      <span class="value mono">1.0.0</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Format</span>
+      <span class="value mono">.rar</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Status</span>
+      <span class="value status"><span class="status-dot"></span> Working</span>
+    </div>
+
+    <div class="dl-wrap">
+      <a class="dl-btn" href="Breads_ac_menu.rar" download="Breads_ac_menu.rar">
+        <svg class="dl-icon" viewBox="0 0 24 24">
+          <path d="M12 3v13M6 11l6 6 6-6"/>
+          <path d="M3 20h18"/>
+        </svg>
+        DOWNLOAD BREADS AC MENU
+      </a>
+      <span class="dl-note">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        use at your own risk
+      </span>
+    </div>
+  </div>
+
+  <!-- Changelog card -->
+  <div class="card changelog-card">
+    <div class="section-title">
+      <div class="icon"></div>
+      <h2>Notes &amp; Updates</h2>
+      <span class="changelog-tag">CHANGELOG</span>
+    </div>
+
+    <div class="log-entry">
+      <span class="log-tag note">NOTE</span>
+      <div class="log-body">
+        <div class="log-category">Compatibility</div>
+        <div class="log-text">fixed the menu symbols thing</div>
+        <div style="margin-top: 8px;">
+          <span class="log-tag info">INFO</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    BREADS AC MENU &copy; 2026<span> · </span>NO SKIDDING
+  </div>
+
+</div>
+
+<script>
+  // Generate stars
+  const container = document.getElementById('stars');
+  const count = 140;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    const min = (Math.random() * 0.15).toFixed(2);
+    const max = (Math.random() * 0.6 + 0.2).toFixed(2);
+    const dur  = (Math.random() * 4 + 2).toFixed(1) + 's';
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%;
+      left:${Math.random()*100}%;
+      --min:${min}; --max:${max}; --d:${dur};
+    `;
+    container.appendChild(s);
+  }
+</script>
+</body>
+</html>
